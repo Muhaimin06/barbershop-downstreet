@@ -9,5 +9,6 @@ Nama Anggota Kelompok :
 
 1. Clone repositori:
    ```bash
-   git clone [https://github.com/Muhaimin06/barbershop-downstreet.git](https://github.com/Muhaimin06/barbershop-downstreet.git)
+   git clone https://github.com/Muhaimin06/barbershop-downstreet.git
    cd barbershop-downstreet
+   ```
