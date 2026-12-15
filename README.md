@@ -4,3 +4,11 @@ Nama Anggota Kelompok :
 2. Ikram B. Kaluli
 3. Dhita Faradhiatul Hakim
 4. Nadia Afrianti
+
+## Panduan Instalasi Lokal
+
+1. Clone repositori:
+   ```bash
+   git clone https://github.com/Muhaimin06/barbershop-downstreet.git
+   cd barbershop-downstreet
+   ```
