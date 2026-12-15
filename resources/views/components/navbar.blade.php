@@ -1,73 +1,183 @@
+
 @props(['title' => 'Dashboard', 'breadcrumbs' => []])
 
 @php
     $user = auth()->user();
     $roleLabel = strtoupper($user?->role?->name ?? 'OWNER');
+    $userName = $user?->name ?? 'Pengguna';
+    $initial = strtoupper(substr($userName, 0, 1));
+    $profilePhoto = $user?->profile_photo_path;
+    $profilePhotoUrl = $profilePhoto
+        ? asset('storage/' . $profilePhoto)
+        : null;
 @endphp
 
-<header class="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-neutral-200/90 bg-white/95 backdrop-blur-sm px-4 sm:px-6 no-print">
-    <div class="flex items-center gap-3 min-w-0">
-        {{-- Tombol Hamburger khusus Mobile --}}
+<header class="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#303030] bg-[#151515]/95 px-4 backdrop-blur-md sm:px-6 no-print">
+
+    {{-- BAGIAN KIRI --}}
+    <div class="flex min-w-0 items-center gap-3">
+
+        {{-- Hamburger Mobile --}}
         <button
             type="button"
             @click="mobileOpen = true"
-            class="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-[#F5F5F5] text-[#111111] hover:border-[#D4AF37] hover:text-[#D4AF37] transition"
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#383838] bg-[#202020] text-[#D9B96E] transition-all duration-200 hover:border-[#C5A45B] hover:bg-[#292929] active:scale-95 lg:hidden"
             aria-label="Buka Menu"
         >
             <i data-lucide="menu" class="h-4 w-4"></i>
         </button>
 
+        {{-- Judul dan Breadcrumb --}}
         <div class="min-w-0">
-            <h1 class="truncate text-sm sm:text-base font-bold tracking-tight text-[#111111]">{{ $title }}</h1>
-            <nav aria-label="Breadcrumb" class="hidden sm:flex items-center gap-1.5 text-[11px] text-[#777777]">
-                <a href="{{ route('dashboard') }}" class="hover:text-[#D4AF37] transition">Home</a>
+            <h1 class="truncate text-sm font-bold tracking-wide text-white sm:text-base">
+                {{ $title }}
+            </h1>
+
+            <nav
+                aria-label="Breadcrumb"
+                class="hidden items-center gap-1.5 text-[11px] text-[#858585] sm:flex"
+            >
+                <a
+                    href="{{ route('dashboard') }}"
+                    class="transition-colors duration-200 hover:text-[#D9B96E]"
+                >
+                    Home
+                </a>
+
                 @foreach ($breadcrumbs as $crumb)
-                    <span>/</span>
+                    <i data-lucide="chevron-right" class="h-3 w-3 text-[#555555]"></i>
+
                     @if (!empty($crumb['url']))
-                        <a href="{{ $crumb['url'] }}" class="hover:text-[#D4AF37] transition">{{ $crumb['label'] }}</a>
+                        <a
+                            href="{{ $crumb['url'] }}"
+                            class="transition-colors duration-200 hover:text-[#D9B96E]"
+                        >
+                            {{ $crumb['label'] }}
+                        </a>
                     @else
-                        <span class="text-[#222222] font-medium">{{ $crumb['label'] }}</span>
+                        <span class="font-medium text-[#D9B96E]">
+                            {{ $crumb['label'] }}
+                        </span>
                     @endif
                 @endforeach
             </nav>
         </div>
     </div>
 
-    <div class="flex items-center gap-3 shrink-0" x-data="{ openProfile: false }">
+    {{-- BAGIAN KANAN --}}
+    <div
+        class="flex shrink-0 items-center gap-3"
+        x-data="{ openProfile: false }"
+    >
         <div class="relative">
+
+            {{-- TOMBOL PROFIL --}}
             <button
                 type="button"
                 @click="openProfile = !openProfile"
-                class="flex items-center gap-2.5 rounded-xl border border-neutral-200 bg-[#FAFAFA] px-2.5 py-1.5 text-left hover:border-[#D4AF37] transition"
+                @keydown.escape.window="openProfile = false"
+                :aria-expanded="openProfile"
+                aria-label="Menu profil pengguna"
+                class="group flex items-center gap-2 rounded-lg border border-[#383838] bg-[#202020] px-2 py-1.5 text-left transition-all duration-200 hover:border-[#C5A45B] hover:bg-[#292929] sm:gap-2.5 sm:px-3"
             >
-                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#171717] text-xs font-bold text-[#D4AF37] ring-1 ring-[#D4AF37]/40">
-                    {{ strtoupper(substr($user?->name ?? 'U', 0, 1)) }}
+
+                {{-- AVATAR --}}
+                @if ($profilePhotoUrl)
+                    <img
+                        src="{{ $profilePhotoUrl }}"
+                        alt="Foto profil {{ $userName }}"
+                        class="h-8 w-8 shrink-0 rounded-full border border-[#C5A45B] object-cover transition-transform duration-200 group-hover:scale-105"
+                    >
+                @else
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#C5A45B]/50 bg-[#292929] text-xs font-bold text-[#D9B96E] transition-colors group-hover:bg-[#35302A]">
+                        {{ $initial }}
+                    </div>
+                @endif
+
+                {{-- INFORMASI PENGGUNA --}}
+                <div class="hidden leading-tight md:block">
+                    <span class="block max-w-[140px] truncate text-xs font-semibold text-white">
+                        {{ $userName }}
+                    </span>
+
+                    <span class="mt-0.5 block text-[10px] font-bold tracking-wider text-[#D9B96E]">
+                        {{ $roleLabel }}
+                    </span>
                 </div>
-                <div class="hidden md:block leading-tight">
-                    <span class="block text-xs font-semibold text-[#222222]">{{ $user?->name ?? 'Pengguna' }}</span>
-                    <span class="block text-[10px] font-bold tracking-wider text-[#D4AF37]">{{ $roleLabel }}</span>
-                </div>
-                <i data-lucide="chevron-down" class="h-4 w-4 text-[#777777]"></i>
+
+                {{-- ICON DROPDOWN --}}
+                <i
+                    data-lucide="chevron-down"
+                    class="h-4 w-4 text-[#858585] transition-transform duration-200"
+                    :class="openProfile ? 'rotate-180 text-[#D9B96E]' : ''"
+                ></i>
             </button>
 
+            {{-- DROPDOWN PROFIL --}}
             <div
                 x-show="openProfile"
                 x-cloak
-                x-transition
+                x-transition:enter="transition ease-out duration-200"
+                x-transition:enter-start="opacity-0 translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 translate-y-2"
                 @click.outside="openProfile = false"
-                class="absolute right-0 mt-2 w-48 rounded-xl border border-neutral-200 bg-white py-1.5 shadow-xl z-40"
+                class="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-xl border border-[#383838] bg-[#191919] py-1.5 shadow-2xl shadow-black/30"
             >
-                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-4 py-2 text-xs text-[#222222] hover:bg-[#F5F5F5]">
-                    <i data-lucide="user" class="h-4 w-4 text-[#777777]"></i>
+
+                {{-- IDENTITAS PENGGUNA --}}
+                <div class="flex items-center gap-3 border-b border-[#303030] px-4 py-4">
+
+                    @if ($profilePhotoUrl)
+                        <img
+                            src="{{ $profilePhotoUrl }}"
+                            alt="Foto profil {{ $userName }}"
+                            class="h-12 w-12 shrink-0 rounded-full border border-[#C5A45B] object-cover"
+                        >
+                    @else
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#C5A45B]/50 bg-[#292929] text-lg font-bold text-[#D9B96E]">
+                            {{ $initial }}
+                        </div>
+                    @endif
+
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-semibold text-white">
+                            {{ $userName }}
+                        </p>
+
+                        <p class="mt-1 text-[10px] font-bold tracking-wider text-[#D9B96E]">
+                            {{ $roleLabel }}
+                        </p>
+                    </div>
+                </div>
+
+                {{-- MENU PROFIL --}}
+                <a
+                    href="{{ route('profile.edit') }}"
+                    @click="openProfile = false"
+                    class="flex items-center gap-3 px-4 py-3 text-xs text-[#D0D0D0] transition-colors duration-200 hover:bg-[#292929] hover:text-[#D9B96E]"
+                >
+                    <i data-lucide="user-round" class="h-4 w-4 text-[#A88B4D]"></i>
                     <span>Profil Saya</span>
                 </a>
+
+                <div class="mx-3 border-t border-[#303030]"></div>
+
+                {{-- LOGOUT --}}
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="flex w-full items-center gap-2 px-4 py-2 text-left text-xs text-red-600 hover:bg-red-50">
+
+                    <button
+                        type="submit"
+                        class="flex w-full items-center gap-3 px-4 py-3 text-left text-xs text-[#E07878] transition-colors duration-200 hover:bg-[#382020] hover:text-red-400"
+                    >
                         <i data-lucide="log-out" class="h-4 w-4"></i>
-                        <span>Logout</span>
+                        <span>Keluar dari Akun</span>
                     </button>
                 </form>
+
             </div>
         </div>
     </div>

@@ -1,233 +1,398 @@
+
 @props(['logoUrl' => null])
 
 @php
     $user = auth()->user();
     $role = $user?->role?->name ?? 'owner';
+
     $isOwner = $role === 'owner';
     $isKapster = $role === 'kapster';
-    $isAdmin = $role === 'admin';
 
     $logoPath = public_path('images/logo.png');
-    $logoVersion = file_exists($logoPath) ? filemtime($logoPath) : time();
-    $resolvedLogoUrl = $logoUrl ?: (asset('images/logo.png') . '?v=' . $logoVersion);
+    $hasLogo = file_exists($logoPath) && is_readable($logoPath);
 
-    $navClass = fn (string $pattern) => request()->routeIs($pattern)
-        ? 'bg-gradient-to-r from-[#D4AF37]/20 via-[#1E1E1E] to-[#1E1E1E] text-[#D4AF37] border-l-4 border-[#D4AF37] font-semibold shadow-sm'
-        : 'text-neutral-300 hover:bg-[#1E1E1E] hover:text-[#D4AF37] border-l-4 border-transparent';
+    $logoVersion = $hasLogo ? filemtime($logoPath) : time();
+
+    $logoUrl = $logoUrl ?: asset('images/logo.png') . '?v=' . $logoVersion;
 @endphp
 
-{{-- Backdrop Mobile Off-Canvas --}}
+{{-- Overlay Mobile --}}
 <div
     x-show="mobileOpen"
     x-cloak
-    x-transition:enter="transition-opacity ease-out duration-200"
-    x-transition:enter-start="opacity-0"
-    x-transition:enter-end="opacity-100"
-    x-transition:leave="transition-opacity ease-in duration-150"
-    x-transition:leave-start="opacity-100"
-    x-transition:leave-end="opacity-0"
+    x-transition.opacity
     @click="mobileOpen = false"
-    class="fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px] lg:hidden no-print"
+    class="fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px] lg:hidden"
 ></div>
 
-{{-- Fixed Left Sidebar --}}
+{{-- Sidebar --}}
 <aside
-    :class="[
-        mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full lg:translate-x-0',
-        collapsed ? 'lg:w-20' : 'lg:w-64'
-    ]"
-    class="fixed top-0 left-0 z-50 flex h-screen w-64 flex-col border-r border-neutral-800/90 bg-[#171717] text-white transition-all duration-200 ease-in-out no-print"
+    :class="mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
+    :style="collapsed ? 'width:80px' : 'width:256px'"
+    class="fixed inset-y-0 left-0 z-50 flex flex-col
+           border-r border-[#303030] bg-[#111111] text-white
+           transition-all duration-300 ease-in-out
+           -translate-x-full lg:translate-x-0"
 >
-    {{-- Brand Header --}}
-    <div class="flex h-16 shrink-0 items-center justify-between border-b border-neutral-800 bg-[#111111] px-3.5">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 overflow-hidden min-w-0">
-            <img
-                src="{{ $resolvedLogoUrl }}"
-                alt="Downstreet Barbershop"
-                class="h-10 w-10 shrink-0 rounded-xl border border-[#D4AF37]/30 bg-[#171717] p-1 object-contain shadow-md shadow-[#D4AF37]/10"
+    {{-- Header / Logo --}}
+    <div class="flex h-20 shrink-0 items-center border-b border-[#303030] px-4">
+
+        <a
+            href="{{ route('dashboard') }}"
+            class="flex min-w-0 flex-1 items-center gap-3"
+        >
+            @if ($hasLogo)
+                <img
+                    src="{{ $logoUrl }}"
+                    alt="Logo Downstreet"
+                    class="h-12 w-12 shrink-0 object-contain"
+                >
+            @else
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#C5A45B]/40 bg-[#252525] text-[#D9B96E]">
+                    <i data-lucide="scissors" class="h-6 w-6"></i>
+                </div>
+            @endif
+
+            <div
+                x-show="!collapsed"
+                x-cloak
+                x-transition.opacity
+                class="min-w-0"
             >
-            <div x-show="!collapsed" class="leading-tight whitespace-nowrap min-w-0">
-                <span class="block text-sm font-extrabold tracking-wider text-[#D4AF37]">DOWNSTREET</span>
-                <span class="block text-[10px] font-semibold tracking-[0.2em] text-neutral-400">BARBERSHOP</span>
+                <h2 class="whitespace-nowrap text-base font-bold tracking-[0.12em] text-white">
+                    DOWNSTREET
+                </h2>
+
+                <p class="mt-0.5 whitespace-nowrap text-[10px] font-semibold tracking-[0.25em] text-[#C5A45B]">
+                    BARBERSHOP
+                </p>
             </div>
         </a>
 
-        {{-- Tombol Collapse/Expand Desktop --}}
-        <button
-            type="button"
-            @click="collapsed = !collapsed"
-            title="Toggle Sidebar"
-            class="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-800 bg-[#171717] text-neutral-400 hover:border-[#D4AF37]/50 hover:bg-[#1E1E1E] hover:text-[#D4AF37] transition"
-        >
-            <i x-show="!collapsed" data-lucide="panel-left-close" class="h-4 w-4"></i>
-            <i x-show="collapsed" data-lucide="panel-left-open" class="h-4 w-4"></i>
-        </button>
-
-        {{-- Tombol Tutup Mobile --}}
+        {{-- Tutup Mobile --}}
         <button
             type="button"
             @click="mobileOpen = false"
-            class="lg:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-800 bg-[#1E1E1E] text-neutral-300 hover:border-[#D4AF37]/50 hover:text-[#D4AF37] transition"
-            aria-label="Tutup Menu"
+            class="ml-auto rounded-lg p-2 text-gray-400 transition hover:bg-[#292929] hover:text-[#D9B96E] lg:hidden"
+            aria-label="Tutup menu"
         >
-            <i data-lucide="x" class="h-4 w-4"></i>
+            <i data-lucide="x" class="h-5 w-5"></i>
         </button>
     </div>
 
-    {{-- Menu Navigasi --}}
-    <nav class="flex-1 space-y-5 overflow-y-auto px-2.5 py-4 text-sm">
+    {{-- Tombol Collapse Desktop --}}
+    <div
+        class="hidden shrink-0 px-3 pt-3 lg:flex"
+        :class="collapsed ? 'justify-center' : 'justify-end'"
+    >
+        <button
+            type="button"
+            @click="collapsed = !collapsed"
+            class="flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-gray-400 transition-all duration-200 hover:border-[#45402F] hover:bg-[#252525] hover:text-[#D9B96E] active:scale-95"
+            aria-label="Perkecil atau perbesar sidebar"
+            :title="collapsed ? 'Perbesar sidebar' : 'Perkecil sidebar'"
+        >
+            <i
+                :data-lucide="collapsed ? 'panel-left-open' : 'panel-left-close'"
+                class="h-5 w-5"
+            ></i>
+        </button>
+    </div>
+
+    {{-- Navigasi --}}
+    <nav class="flex-1 space-y-6 overflow-x-hidden overflow-y-auto px-3 py-5">
+
+        {{-- MENU UTAMA --}}
+        <div>
+            <p
+                x-show="!collapsed"
+                x-cloak
+                class="mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500"
+            >
+                Menu Utama
+            </p>
+
+            <a
+                href="{{ route('dashboard') }}"
+                @click="mobileOpen = false"
+                title="Dashboard"
+                class="group flex items-center gap-3 rounded-lg border-l-2 px-3 py-3 text-sm font-semibold transition-all duration-200"
+                :class="collapsed ? 'justify-center' : ''"
+                @if(request()->routeIs('dashboard'))
+                    style="border-left-color:#C5A45B;background:#29251B;color:#D9B96E;"
+                @else
+                    style="border-left-color:transparent;"
+                @endif
+            >
+                <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0"></i>
+
+                <span
+                    x-show="!collapsed"
+                    x-cloak
+                    class="whitespace-nowrap"
+                >
+                    Dashboard
+                </span>
+            </a>
+        </div>
+
         @if ($isKapster)
+
+            {{-- MENU KAPSTER --}}
             <div>
-                <p x-show="!collapsed" class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                    MENU UTAMA
+                <p
+                    x-show="!collapsed"
+                    x-cloak
+                    class="mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500"
+                >
+                    Transaksi
                 </p>
-                <ul class="space-y-1">
-                    <li>
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('dashboard') }}" :title="collapsed ? 'Dashboard' : ''">
-                            <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Dashboard</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('transactions.create') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('transactions.create') }}" :title="collapsed ? 'Tambah Transaksi' : ''">
-                            <i data-lucide="plus-circle" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Tambah Transaksi</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('transactions.my') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('transactions.my') }}" :title="collapsed ? 'Riwayat Transaksi Saya' : ''">
-                            <i data-lucide="history" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Riwayat Transaksi Saya</span>
-                        </a>
-                    </li>
-                </ul>
+
+                <a
+                    href="{{ route('transactions.create') }}"
+                    @click="mobileOpen = false"
+                    title="Tambah Transaksi"
+                    class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                    :class="collapsed ? 'justify-center' : ''"
+                >
+                    <i data-lucide="plus-circle" class="h-5 w-5 shrink-0"></i>
+
+                    <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                        Tambah Transaksi
+                    </span>
+                </a>
+
+                <a
+                    href="{{ route('transactions.my') }}"
+                    @click="mobileOpen = false"
+                    title="Riwayat Transaksi Saya"
+                    class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                    :class="collapsed ? 'justify-center' : ''"
+                >
+                    <i data-lucide="history" class="h-5 w-5 shrink-0"></i>
+
+                    <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                        Riwayat Transaksi Saya
+                    </span>
+                </a>
             </div>
+
         @else
-            <div>
-                <p x-show="!collapsed" class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                    MENU UTAMA
-                </p>
-                <ul class="space-y-1">
-                    <li>
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('dashboard') }}" :title="collapsed ? 'Dashboard' : ''">
-                            <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Dashboard</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('transactions.create') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('transactions.create') }}" :title="collapsed ? 'Pencatatan Transaksi' : ''">
-                            <i data-lucide="receipt" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Pencatatan Transaksi</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
 
+            {{-- OPERASIONAL --}}
             <div>
-                <p x-show="!collapsed" class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                    DATA MASTER
+                <p
+                    x-show="!collapsed"
+                    x-cloak
+                    class="mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500"
+                >
+                    Operasional
                 </p>
-                <ul class="space-y-1">
-                    @if ($isOwner)
-                        <li>
-                            <a href="{{ route('barbers.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('barbers.*') }}" :title="collapsed ? 'Data Kapster' : ''">
-                                <i data-lucide="user-check" class="h-4 w-4 shrink-0"></i>
-                                <span x-show="!collapsed" class="truncate">Data Kapster</span>
-                            </a>
-                        </li>
+
+                <a
+                    href="{{ route('transactions.create') }}"
+                    @click="mobileOpen = false"
+                    title="Pencatatan Transaksi"
+                    class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-all duration-200"
+                    :class="collapsed ? 'justify-center' : ''"
+                    @if(request()->routeIs('transactions.create'))
+                        style="background:#29251B;color:#D9B96E;"
+                    @else
+                        style="color:#D1D5DB;"
                     @endif
-                    <li>
-                        <a href="{{ route('services.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('services.*') }}" :title="collapsed ? 'Data Layanan' : ''">
-                            <i data-lucide="scissors" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Data Layanan</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('customers.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('customers.*') }}" :title="collapsed ? 'Data Pelanggan' : ''">
-                            <i data-lucide="users" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Data Pelanggan</span>
-                        </a>
-                    </li>
-                </ul>
+                >
+                    <i data-lucide="receipt" class="h-5 w-5 shrink-0"></i>
+
+                    <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                        Pencatatan Transaksi
+                    </span>
+                </a>
             </div>
 
+            {{-- DATA MASTER --}}
             <div>
-                <p x-show="!collapsed" class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                    MANAJEMEN
+                <p
+                    x-show="!collapsed"
+                    x-cloak
+                    class="mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500"
+                >
+                    Data Master
                 </p>
-                <ul class="space-y-1">
-                    <li>
-                        <a href="{{ route('transactions.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('transactions.index') }}" :title="collapsed ? 'Riwayat Transaksi' : ''">
-                            <i data-lucide="file-spreadsheet" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Riwayat Transaksi</span>
-                        </a>
-                    </li>
-                    @if ($isOwner)
-                        <li>
-                            <a href="{{ route('reports.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('reports.*') }}" :title="collapsed ? 'Laporan Keuangan' : ''">
-                                <i data-lucide="bar-chart-3" class="h-4 w-4 shrink-0"></i>
-                                <span x-show="!collapsed" class="truncate">Laporan Keuangan</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('expenses.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('expenses.*') }}" :title="collapsed ? 'Pengeluaran' : ''">
-                                <i data-lucide="wallet" class="h-4 w-4 shrink-0"></i>
-                                <span x-show="!collapsed" class="truncate">Pengeluaran</span>
-                            </a>
-                        </li>
-                    @endif
-                </ul>
+
+                @if ($isOwner)
+                    <a
+                        href="{{ route('barbers.index') }}"
+                        @click="mobileOpen = false"
+                        title="Data Kapster"
+                        class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                        :class="collapsed ? 'justify-center' : ''"
+                    >
+                        <i data-lucide="scissors" class="h-5 w-5 shrink-0"></i>
+
+                        <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                            Data Kapster
+                        </span>
+                    </a>
+                @endif
+
+                <a
+                    href="{{ route('services.index') }}"
+                    @click="mobileOpen = false"
+                    title="Data Layanan"
+                    class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                    :class="collapsed ? 'justify-center' : ''"
+                >
+                    <i data-lucide="concierge-bell" class="h-5 w-5 shrink-0"></i>
+
+                    <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                        Data Layanan
+                    </span>
+                </a>
+
+                <a
+                    href="{{ route('customers.index') }}"
+                    @click="mobileOpen = false"
+                    title="Data Pelanggan"
+                    class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                    :class="collapsed ? 'justify-center' : ''"
+                >
+                    <i data-lucide="users" class="h-5 w-5 shrink-0"></i>
+
+                    <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                        Data Pelanggan
+                    </span>
+                </a>
             </div>
 
+            {{-- MANAGEMENT OWNER --}}
             @if ($isOwner)
                 <div>
-                    <p x-show="!collapsed" class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                        PENGATURAN
+                    <p
+                        x-show="!collapsed"
+                        x-cloak
+                        class="mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500"
+                    >
+                        Management
                     </p>
-                    <ul class="space-y-1">
-                        <li>
-                            <a href="{{ route('users.index') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('users.*') }}" :title="collapsed ? 'Manajemen Pengguna' : ''">
-                                <i data-lucide="shield-check" class="h-4 w-4 shrink-0"></i>
-                                <span x-show="!collapsed" class="truncate">Manajemen Pengguna</span>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('settings.edit') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('settings.*') }}" :title="collapsed ? 'Pengaturan Barbershop' : ''">
-                                <i data-lucide="settings" class="h-4 w-4 shrink-0"></i>
-                                <span x-show="!collapsed" class="truncate">Pengaturan Barbershop</span>
-                            </a>
-                        </li>
-                    </ul>
+
+                    <a
+                        href="{{ route('transactions.index') }}"
+                        @click="mobileOpen = false"
+                        title="Riwayat Transaksi"
+                        class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                        :class="collapsed ? 'justify-center' : ''"
+                    >
+                        <i data-lucide="clipboard-list" class="h-5 w-5 shrink-0"></i>
+
+                        <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                            Riwayat Transaksi
+                        </span>
+                    </a>
+
+                    <a
+                        href="{{ route('reports.index') }}"
+                        @click="mobileOpen = false"
+                        title="Laporan"
+                        class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                        :class="collapsed ? 'justify-center' : ''"
+                    >
+                        <i data-lucide="chart-no-axes-combined" class="h-5 w-5 shrink-0"></i>
+
+                        <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                            Laporan
+                        </span>
+                    </a>
+
+                    <a
+                        href="{{ route('expenses.index') }}"
+                        @click="mobileOpen = false"
+                        title="Pengeluaran"
+                        class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                        :class="collapsed ? 'justify-center' : ''"
+                    >
+                        <i data-lucide="wallet" class="h-5 w-5 shrink-0"></i>
+
+                        <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                            Pengeluaran
+                        </span>
+                    </a>
+                </div>
+
+                {{-- PENGATURAN --}}
+                <div>
+                    <p
+                        x-show="!collapsed"
+                        x-cloak
+                        class="mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500"
+                    >
+                        Pengaturan
+                    </p>
+
+                    <a
+                        href="{{ route('users.index') }}"
+                        @click="mobileOpen = false"
+                        title="Manajemen Pengguna"
+                        class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                        :class="collapsed ? 'justify-center' : ''"
+                    >
+                        <i data-lucide="user-cog" class="h-5 w-5 shrink-0"></i>
+
+                        <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                            Manajemen Pengguna
+                        </span>
+                    </a>
+
+                    <a
+                        href="{{ route('settings.edit') }}"
+                        @click="mobileOpen = false"
+                        title="Pengaturan"
+                        class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+                        :class="collapsed ? 'justify-center' : ''"
+                    >
+                        <i data-lucide="settings" class="h-5 w-5 shrink-0"></i>
+
+                        <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                            Pengaturan
+                        </span>
+                    </a>
                 </div>
             @endif
-        @endif
 
-        {{-- Bagian AKUN --}}
-        <div class="pt-2 border-t border-neutral-800/80">
-            <p x-show="!collapsed" class="px-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">
-                AKUN
-            </p>
-            <ul class="space-y-1">
-                <li>
-                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-r-xl px-3 py-2.5 transition {{ $navClass('profile.*') }}" :title="collapsed ? 'Profil' : ''">
-                        <i data-lucide="user" class="h-4 w-4 shrink-0"></i>
-                        <span x-show="!collapsed" class="truncate">Profil</span>
-                    </a>
-                </li>
-                <li>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="flex w-full items-center gap-3 rounded-r-xl px-3 py-2.5 text-left text-neutral-300 hover:bg-red-500/10 hover:text-red-400 border-l-4 border-transparent transition"
-                            :title="collapsed ? 'Logout' : ''"
-                        >
-                            <i data-lucide="log-out" class="h-4 w-4 shrink-0"></i>
-                            <span x-show="!collapsed" class="truncate">Logout</span>
-                        </button>
-                    </form>
-                </li>
-            </ul>
-        </div>
+        @endif
     </nav>
+
+    {{-- FOOTER --}}
+    <div class="shrink-0 border-t border-[#303030] p-3">
+
+        <a
+            href="{{ route('profile.edit') }}"
+            @click="mobileOpen = false"
+            title="Profil Saya"
+            class="mb-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#252525] hover:text-[#D9B96E]"
+            :class="collapsed ? 'justify-center' : ''"
+        >
+            <i data-lucide="user-round" class="h-5 w-5 shrink-0"></i>
+
+            <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                Profil Saya
+            </span>
+        </a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+
+            <button
+                type="submit"
+                title="Logout"
+                class="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-300 transition-all duration-200 hover:bg-[#302020] hover:text-red-300"
+                :class="collapsed ? 'justify-center' : ''"
+            >
+                <i data-lucide="log-out" class="h-5 w-5 shrink-0"></i>
+
+                <span x-show="!collapsed" x-cloak class="whitespace-nowrap">
+                    Logout
+                </span>
+            </button>
+        </form>
+    </div>
 </aside>
