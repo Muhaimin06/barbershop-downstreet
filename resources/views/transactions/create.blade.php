@@ -102,20 +102,33 @@
                             <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#777777]">{{ $category->name }}</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                                 @forelse ($category->services as $svc)
-                                    <button
-                                        type="button"
-                                        @click="addService({{ $svc->id }})"
-                                        class="group flex flex-col justify-between rounded-xl border border-neutral-200 bg-[#FAFAFA] p-3 text-left hover:border-[#D4AF37] hover:bg-[#171717] transition"
-                                    >
-                                        <div class="flex items-start justify-between gap-2">
-                                            <span class="text-xs font-bold text-[#111111] group-hover:text-white">{{ $svc->name }}</span>
-                                            <span class="rounded-md bg-[#D4AF37]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#9A7914] group-hover:bg-[#D4AF37] group-hover:text-[#111111]">+</span>
-                                        </div>
-                                        <div class="mt-2 flex items-center justify-between text-[11px]">
-                                            <span class="font-extrabold text-[#D4AF37]">Rp {{ number_format((float) $svc->price, 0, ',', '.') }}</span>
-                                            <span class="text-[#777777] group-hover:text-neutral-400">{{ $svc->duration_minutes }} mnt</span>
-                                        </div>
-                                    </button>
+                                   
+                    <button
+                        type="button"
+                        @click="addService({{ $svc->id }})"
+                        class="service-card group flex min-h-[105px] flex-col justify-between rounded-xl p-3 text-left"
+                    >
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="service-card-name text-xs font-bold">
+                                {{ $svc->name }}
+                            </span>
+
+                            <span class="service-card-plus rounded-md px-2 py-1 text-[10px] font-bold">
+                                +
+                            </span>
+                        </div>
+
+                        <div class="mt-3 flex items-center justify-between gap-2 text-[11px]">
+                            <span class="service-card-price font-extrabold">
+                                Rp {{ number_format((float) $svc->price, 0, ',', '.') }}
+                            </span>
+
+                            <span class="service-card-duration">
+                                {{ $svc->duration_minutes }} mnt
+                            </span>
+                        </div>
+                    </button>
+
                                 @empty
                                     <p class="col-span-full text-xs text-[#777777]">Belum ada layanan aktif di kategori ini.</p>
                                 @endforelse

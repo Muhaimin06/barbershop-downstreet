@@ -40,3 +40,734 @@
         display: none !important;
     }
 }
+
+/* =========================================
+   DOWNSTREET - INTERACTIVE EXPERIENCE
+========================================= */
+
+/* Animasi tombol */
+button,
+[role="button"] {
+    transition:
+        transform .2s ease,
+        background-color .25s ease,
+        color .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease;
+}
+
+button:hover:not(:disabled),
+[role="button"]:hover {
+    transform: translateY(-2px);
+}
+
+button:active:not(:disabled),
+[role="button"]:active {
+    transform: scale(.96);
+}
+
+/* Animasi link */
+a {
+    transition:
+        color .2s ease,
+        background-color .2s ease,
+        transform .2s ease;
+}
+
+/* Animasi menu sidebar */
+aside nav a:hover {
+    transform: translateX(4px);
+}
+
+/* Animasi ikon */
+button i,
+a i {
+    transition: transform .25s ease;
+}
+
+button:hover i,
+a:hover i {
+    transform: scale(1.1);
+}
+
+/* Animasi kartu dashboard */
+.dashboard-card,
+.stat-card {
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.dashboard-card:hover,
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .09);
+}
+
+/* Animasi masuk halaman */
+@keyframes dsFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dashboard-content main {
+    animation: dsFadeIn .4s ease both;
+}
+
+/* CUSTOM CURSOR */
+#ds-cursor-dot,
+#ds-cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 99999;
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+}
+
+#ds-cursor-dot {
+    width: 7px;
+    height: 7px;
+    background: #C5A45B;
+}
+
+#ds-cursor-ring {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(197, 164, 91, .85);
+    transition:
+        width .2s ease,
+        height .2s ease,
+        background-color .2s ease,
+        border-color .2s ease;
+}
+
+body.ds-cursor-active,
+body.ds-cursor-active a,
+body.ds-cursor-active button {
+    cursor: none;
+}
+
+#ds-cursor-ring.ds-hover {
+    width: 48px;
+    height: 48px;
+    background: rgba(197, 164, 91, .10);
+    border-color: #C5A45B;
+}
+
+#ds-cursor-ring.ds-click {
+    width: 22px;
+    height: 22px;
+    background: rgba(197, 164, 91, .2);
+}
+
+/* Nonaktifkan custom cursor pada touchscreen */
+@media (hover: none), (pointer: coarse) {
+    #ds-cursor-dot,
+    #ds-cursor-ring {
+        display: none !important;
+    }
+}
+
+/* Hormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* =========================================
+   DOWNSTREET - PREMIUM ICON & UI UPGRADE
+========================================= */
+
+/* Membuat ikon Lucide lebih tegas */
+svg.lucide {
+    display: inline-block;
+    flex-shrink: 0;
+    stroke-width: 2.2px !important;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Ikon pada tombol */
+button svg.lucide,
+a svg.lucide {
+    transition: transform .25s ease, color .25s ease;
+}
+
+button:hover svg.lucide,
+a:hover svg.lucide {
+    transform: scale(1.12);
+}
+
+/* Ikon pada kartu dashboard */
+.dashboard-content main .group:hover svg.lucide {
+    color: #E5C477;
+}
+
+/* Transisi kartu */
+.dashboard-content main .group,
+.dashboard-content main section > div {
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+/* Efek hover elegan */
+.dashboard-content main .group:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .22);
+}
+
+/* Input dashboard */
+.dashboard-content input,
+.dashboard-content select {
+    color-scheme: dark;
+}
+
+/* Fokus input */
+.dashboard-content input:focus,
+.dashboard-content select:focus {
+    border-color: #C5A45B;
+    box-shadow: 0 0 0 3px rgba(197, 164, 91, .12);
+    outline: none;
+}
+
+/* Tombol */
+.dashboard-content button {
+    transition: all .25s ease;
+}
+
+.dashboard-content button:active {
+    transform: scale(.97);
+}
+
+/* Scrollbar */
+.dashboard-content main ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.dashboard-content main ::-webkit-scrollbar-track {
+    background: #191919;
+}
+
+.dashboard-content main ::-webkit-scrollbar-thumb {
+    background: #655431;
+    border-radius: 10px;
+}
+/* ========================================
+   DOWNSTREET - FLOATING GOLD PARTICLES
+======================================== */
+
+.ds-floating-stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ds-floating-stars span {
+    position: absolute;
+    display: block;
+    width: var(--dot-size, 3px);
+    height: var(--dot-size, 3px);
+    border-radius: 50%;
+    background: #D4AF37;
+    opacity: 0;
+    box-shadow: 0 0 7px rgba(212, 175, 55, 0.65);
+    animation: dsFloat var(--duration, 12s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes dsFloat {
+    0% {
+        transform: translate3d(0, 35px, 0);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 0.65;
+    }
+
+    50% {
+        transform: translate3d(18px, -20px, 0);
+        opacity: 0.8;
+    }
+
+    80% {
+        opacity: 0.45;
+    }
+
+    100% {
+        transform: translate3d(-12px, -65px, 0);
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-floating-stars span {
+        animation: none;
+        opacity: 0.35;
+    }
+}
+
+/* =========================================
+   DOWNSTREET GLOBAL DARK GOLD THEME
+========================================= */
+
+.ds-app-theme {
+    background: #111111;
+    color: #f5f5f5;
+}
+
+/* Kartu dan panel */
+.ds-app-theme .dashboard-content main [class~="bg-white"],
+.ds-app-theme .dashboard-content main [class~="bg-gray-50"],
+.ds-app-theme .dashboard-content main [class~="bg-neutral-50"] {
+    background-color: #1b1b1b !important;
+    color: #f5f5f5;
+}
+
+/* Input dan dropdown */
+.ds-app-theme .dashboard-content input,
+.ds-app-theme .dashboard-content select,
+.ds-app-theme .dashboard-content textarea {
+    background-color: #242424;
+    color: #f5f5f5;
+    border-color: #414141;
+}
+
+.ds-app-theme .dashboard-content input::placeholder,
+.ds-app-theme .dashboard-content textarea::placeholder {
+    color: #888888;
+}
+
+.ds-app-theme .dashboard-content input:focus,
+.ds-app-theme .dashboard-content select:focus,
+.ds-app-theme .dashboard-content textarea:focus {
+    border-color: #c5a45b;
+    outline-color: #c5a45b;
+}
+
+/* Garis dan pembatas */
+.ds-app-theme .dashboard-content [class*="border-neutral"],
+.ds-app-theme .dashboard-content [class*="border-gray"] {
+    border-color: #353535 !important;
+}
+
+/* Teks */
+.ds-app-theme .dashboard-content [class~="text-gray-900"],
+.ds-app-theme .dashboard-content [class~="text-neutral-900"],
+.ds-app-theme .dashboard-content [class~="text-[#111111]"],
+.ds-app-theme .dashboard-content [class~="text-[#222222]"] {
+    color: #f5f5f5 !important;
+}
+
+.ds-app-theme .dashboard-content [class~="text-gray-500"],
+.ds-app-theme .dashboard-content [class~="text-gray-600"],
+.ds-app-theme .dashboard-content [class~="text-neutral-500"] {
+    color: #a3a3a3 !important;
+}
+
+/* Tabel */
+.ds-app-theme .dashboard-content table {
+    color: #eeeeee;
+}
+
+.ds-app-theme .dashboard-content thead {
+    background-color: #222222;
+}
+
+.ds-app-theme .dashboard-content tbody tr {
+    border-color: #353535;
+}
+
+.ds-app-theme .dashboard-content tbody tr:hover {
+    background-color: #252525;
+}
+
+/* Tombol emas */
+.ds-app-theme .dashboard-content button[type="submit"],
+.ds-app-theme .dashboard-content .ds-gold-button {
+    transition: all .25s ease;
+}
+
+.ds-app-theme .dashboard-content .ds-gold-button {
+    background: #c5a45b;
+    color: #111111;
+}
+
+.ds-app-theme .dashboard-content .ds-gold-button:hover {
+    background: #dfbd72;
+    transform: translateY(-2px);
+}
+
+/* Animasi interaksi */
+.ds-app-theme .dashboard-content a,
+.ds-app-theme .dashboard-content button {
+    transition: color .2s ease, background-color .2s ease,
+                border-color .2s ease, transform .2s ease;
+}
+
+/* Menghormati pengaturan pengurangan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .ds-app-theme *,
+    .ds-app-theme *::before,
+    .ds-app-theme *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ==========================================
+   DOWNSTREET - GOLD NEON GLOW SERVICE CARD
+========================================== */
+
+.service-card {
+    position: relative;
+    isolation: isolate;
+    overflow: visible !important;
+    background: #171717 !important;
+    color: #ffffff !important;
+    border: 1px solid #393939 !important;
+    border-radius: 15px;
+    transition:
+        border-color .35s ease,
+        box-shadow .35s ease,
+        transform .35s ease,
+        background .35s ease;
+}
+
+/* Cahaya di sekitar kartu */
+.service-card:hover {
+    background: #211c10 !important;
+    border-color: #f5cf65 !important;
+
+    box-shadow:
+        0 0 5px rgba(255, 204, 77, .95),
+        0 0 12px rgba(255, 190, 50, .8),
+        0 0 25px rgba(255, 190, 50, .55),
+        0 0 45px rgba(212, 175, 55, .3),
+        inset 0 0 15px rgba(255, 204, 77, .15);
+
+    transform: translateY(-4px);
+    z-index: 5;
+}
+
+/* Cahaya lembut pada bagian dalam */
+.service-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(255, 204, 77, .16),
+        transparent 75%
+    );
+    transition: opacity .35s ease;
+    z-index: -1;
+}
+
+.service-card:hover::after {
+    opacity: 1;
+}
+
+/* Tulisan */
+.service-card .service-name {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+.service-card .service-price {
+    color: #f5cf65 !important;
+    font-weight: 800;
+    text-shadow: 0 0 8px rgba(255, 204, 77, .3);
+}
+
+.service-card .service-duration {
+    color: #b5b5b5 !important;
+}
+
+/* Tombol tambah */
+.service-card:hover button {
+    background: #d4af37;
+    color: #111111;
+    box-shadow: 0 0 12px rgba(255, 204, 77, .65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .service-card,
+    .service-card::after {
+        transition: none;
+    }
+}
+
+/* ==========================================
+   DOWNSTREET - SERVICE CARD GOLD NEON
+========================================== */
+
+.service-card {
+    position: relative;
+    isolation: isolate;
+    overflow: visible !important;
+    background: #171717 !important;
+    color: #ffffff !important;
+    border: 1px solid #353535 !important;
+    border-radius: 14px;
+    cursor: pointer;
+
+    transition:
+        transform .3s ease,
+        background .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+/* Nama layanan */
+.service-card .service-card-name {
+    color: #ffffff !important;
+    transition: color .3s ease;
+}
+
+/* Harga */
+.service-card .service-card-price {
+    color: #d4af37 !important;
+    text-shadow: 0 0 5px rgba(212, 175, 55, .15);
+}
+
+/* Durasi */
+.service-card .service-card-duration {
+    color: #a3a3a3 !important;
+}
+
+/* Tombol tambah */
+.service-card .service-card-plus {
+    color: #d4af37;
+    background: rgba(212, 175, 55, .12);
+    border: 1px solid rgba(212, 175, 55, .25);
+    transition: all .3s ease;
+}
+
+/* EFEK NEON SAAT CURSOR DIARAHKAN */
+.service-card:hover {
+    background: #201a0d !important;
+    border-color: #ffdc73 !important;
+
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 0 5px rgba(255, 215, 100, .95),
+        0 0 12px rgba(255, 215, 100, .8),
+        0 0 25px rgba(255, 193, 50, .55),
+        0 0 45px rgba(212, 175, 55, .3),
+        inset 0 0 18px rgba(255, 215, 100, .12);
+}
+
+.service-card:hover .service-card-name {
+    color: #ffe8a3 !important;
+}
+
+.service-card:hover .service-card-price {
+    color: #ffe08a !important;
+    text-shadow:
+        0 0 5px rgba(255, 215, 100, .8),
+        0 0 12px rgba(255, 215, 100, .5);
+}
+
+.service-card:hover .service-card-plus {
+    background: #d4af37;
+    color: #111111;
+    box-shadow: 0 0 14px rgba(255, 215, 100, .8);
+}
+
+/* Saat kartu dipilih/diklik */
+.service-card:active {
+    transform: scale(.97);
+}
+
+/* Fokus keyboard */
+.service-card:focus-visible {
+    outline: 2px solid #ffdc73;
+    outline-offset: 3px;
+}
+
+/* Aksesibilitas */
+@media (prefers-reduced-motion: reduce) {
+    .service-card,
+    .service-card * {
+        transition: none !important;
+    }
+}
+/* TOMBOL AKSI HITAM EMAS */
+.ds-gold-action {
+    position: relative;
+    isolation: isolate;
+    overflow: visible !important;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 20px;
+    border: 1px solid #80651d !important;
+    border-radius: 10px;
+
+    background: #171717 !important;
+    color: #d4af37 !important;
+
+    font-weight: 700;
+    cursor: pointer;
+
+    transition:
+        transform .3s ease,
+        background .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease,
+        color .3s ease;
+}
+
+.ds-gold-action:hover {
+    background: #211b0d !important;
+    color: #ffe8a3 !important;
+    border-color: #ffdc73 !important;
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 0 5px rgba(255, 215, 100, .95),
+        0 0 12px rgba(255, 215, 100, .8),
+        0 0 25px rgba(255, 193, 50, .55),
+        0 0 45px rgba(212, 175, 55, .3),
+        inset 0 0 15px rgba(255, 215, 100, .12);
+}
+
+.ds-gold-action:active {
+    transform: scale(.96);
+}
+
+.ds-gold-action:focus-visible {
+    outline: 2px solid #ffdc73;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-gold-action {
+        transition: none !important;
+    }
+}
+
+/* =========================================
+   DOWNSTREET - GLOBAL DARK LUXURY BACKGROUND
+========================================= */
+
+.ds-app-theme {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    background-color: #0c0c0d !important;
+    background-image:
+        radial-gradient(
+            ellipse at 12% 8%,
+            rgba(212, 175, 55, 0.09),
+            transparent 32%
+        ),
+        radial-gradient(
+            ellipse at 88% 38%,
+            rgba(150, 115, 35, 0.07),
+            transparent 35%
+        ),
+        radial-gradient(
+            ellipse at 50% 100%,
+            rgba(212, 175, 55, 0.045),
+            transparent 42%
+        ) !important;
+}
+
+/* Cahaya ambient yang bergerak perlahan */
+.ds-app-theme::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            circle at 20% 25%,
+            rgba(212, 175, 55, 0.055),
+            transparent 25%
+        ),
+        radial-gradient(
+            circle at 80% 75%,
+            rgba(212, 175, 55, 0.045),
+            transparent 28%
+        );
+
+    animation: dsAmbient 16s ease-in-out infinite alternate;
+}
+
+/* Tekstur titik dan garis yang sangat halus */
+.ds-app-theme::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+        radial-gradient(
+            rgba(212, 175, 55, 0.20) 0.7px,
+            transparent 0.9px
+        ),
+        linear-gradient(
+            135deg,
+            transparent 48%,
+            rgba(212, 175, 55, 0.025) 49%,
+            transparent 50%
+        );
+
+    background-size: 42px 42px, 100% 100%;
+    opacity: 0.22;
+}
+
+@keyframes dsAmbient {
+    from {
+        opacity: 0.55;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+/* Kurangi animasi jika pengguna memilih reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .ds-app-theme::before {
+        animation: none;
+    }
+}
+
+/* Background tetap bersih saat mencetak */
+@media print {
+    .ds-app-theme,
+    .ds-app-theme::before,
+    .ds-app-theme::after {
+        background: white !important;
+        animation: none !important;
+    }
+}
