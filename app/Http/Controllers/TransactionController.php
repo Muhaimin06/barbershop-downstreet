@@ -124,12 +124,12 @@ class TransactionController extends Controller
             ];
         }
 
-        $discount = $allowDiscount ? (float) ($validated['discount'] ?? 0) : 0;
+        $discount = $allowDiscount ? max(0.0, (float) ($validated['discount'] ?? 0)) : 0.0;
         if ($discount > $subtotal) {
             return back()->with('error', 'Diskon tidak boleh melebihi subtotal transaksi.')->withInput();
         }
 
-        $total = max(0, $subtotal - $discount);
+        $total = max(0.0, $subtotal - $discount);
         $paymentMethod = $validated['payment_method'];
 
         if ($paymentMethod === 'cash') {
@@ -141,10 +141,9 @@ class TransactionController extends Controller
             }
             $changeAmount = $paymentAmount - $total;
         } else {
-            $paymentAmount = isset($validated['payment_amount']) && $validated['payment_amount'] !== null && $validated['payment_amount'] !== ''
-                ? (float) $validated['payment_amount']
-                : $total;
-            $changeAmount = max(0, $paymentAmount - $total);
+            // Untuk QRIS dan Transfer Bank, nominal selalu pas sesuai Total Akhir
+            $paymentAmount = $total;
+            $changeAmount = 0.0;
         }
 
         // Tentukan nama pelanggan (opsional)
