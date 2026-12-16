@@ -10,9 +10,16 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['name' => 'owner', 'label' => 'Owner', 'permissions' => ['*']],
-            ['name' => 'kapster', 'label' => 'Kapster', 'permissions' => ['transactions.create', 'transactions.view_own']],
-            ['name' => 'admin', 'label' => 'Admin', 'permissions' => ['dashboard.view', 'transactions.create', 'transactions.view_all', 'customers.view', 'services.view']],
+            [
+                'name' => 'owner',
+                'label' => 'Owner / Admin',
+                'permissions' => ['*'],
+            ],
+            [
+                'name' => 'kapster',
+                'label' => 'Kapster',
+                'permissions' => ['transactions.create', 'transactions.view_own'],
+            ],
         ];
 
         foreach ($roles as $role) {

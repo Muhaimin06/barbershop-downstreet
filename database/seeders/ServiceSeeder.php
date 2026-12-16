@@ -14,16 +14,16 @@ class ServiceSeeder extends Seeder
             ['slug' => 'haircut'],
             [
                 'name' => 'HAIRCUT',
-                'description' => 'Layanan potong rambut utama di Downstreet Barbershop (durasi terlama sekitar 30 menit).',
+                'description' => 'Model potongan rambut di Downstreet Barbershop (tidak dikenakan biaya terpisah / 0).',
                 'is_active' => true,
             ]
         );
 
-        $additionalCategory = ServiceCategory::updateOrCreate(
-            ['slug' => 'additional-services'],
+        $paidCategory = ServiceCategory::updateOrCreate(
+            ['slug' => 'paid-services'],
             [
-                'name' => 'ADDITIONAL SERVICES',
-                'description' => 'Layanan tambahan seperti pewarnaan rambut dan pencucian rambut.',
+                'name' => 'LAYANAN BERBAYAR',
+                'description' => 'Layanan barbershop yang dikenakan tarif sesuai ketentuan toko.',
                 'is_active' => true,
             ]
         );
@@ -48,7 +48,7 @@ class ServiceSeeder extends Seeder
                     'name' => $serviceName,
                 ],
                 [
-                    'description' => "Layanan {$serviceName} kategori Haircut.",
+                    'description' => "Model potongan {$serviceName}.",
                     'price' => 0,
                     'duration_minutes' => 30,
                     'is_active' => true,
@@ -56,22 +56,25 @@ class ServiceSeeder extends Seeder
             );
         }
 
-        $additionals = [
-            'Hair Color',
-            'Black Shampoo',
-            'Regular Wash',
+        // Sesuaikan 5 nama & harga layanan berbayar ini dengan tarif resmi di barbershop
+        $paidServices = [
+            ['name' => 'Cuci Shampoo + Gunting', 'price' => 35000, 'duration' => 30],
+            ['name' => 'Hair Color', 'price' => 50000, 'duration' => 45],
+            ['name' => 'Black Shampoo', 'price' => 20000, 'duration' => 15],
+            ['name' => 'Regular Wash', 'price' => 15000, 'duration' => 15],
+            ['name' => 'Hair Styling / Pomade', 'price' => 15000, 'duration' => 15],
         ];
 
-        foreach ($additionals as $serviceName) {
+        foreach ($paidServices as $svc) {
             Service::updateOrCreate(
                 [
-                    'service_category_id' => $additionalCategory->id,
-                    'name' => $serviceName,
+                    'service_category_id' => $paidCategory->id,
+                    'name' => $svc['name'],
                 ],
                 [
-                    'description' => "Layanan tambahan {$serviceName}.",
-                    'price' => 0,
-                    'duration_minutes' => 15,
+                    'description' => "Layanan berbayar {$svc['name']}.",
+                    'price' => $svc['price'],
+                    'duration_minutes' => $svc['duration'],
                     'is_active' => true,
                 ]
             );
