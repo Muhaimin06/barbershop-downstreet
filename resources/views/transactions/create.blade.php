@@ -28,6 +28,17 @@
         })"
         class="space-y-6"
     >
+        @if ($errors->any())
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-700 space-y-1">
+                <p class="font-bold">Periksa kembali data transaksi:</p>
+                <ul class="list-disc pl-5 space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('transactions.store') }}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             @csrf
 
@@ -102,33 +113,31 @@
                             <h3 class="text-[11px] font-bold uppercase tracking-wider text-[#777777]">{{ $category->name }}</h3>
                             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                                 @forelse ($category->services as $svc)
-                                   
-                    <button
-                        type="button"
-                        @click="addService({{ $svc->id }})"
-                        class="service-card group flex min-h-[105px] flex-col justify-between rounded-xl p-3 text-left"
-                    >
-                        <div class="flex items-start justify-between gap-2">
-                            <span class="service-card-name text-xs font-bold">
-                                {{ $svc->name }}
-                            </span>
+                                    <button
+                                        type="button"
+                                        @click="addService({{ $svc->id }})"
+                                        class="service-card group flex min-h-[105px] flex-col justify-between rounded-xl p-3 text-left"
+                                    >
+                                        <div class="flex items-start justify-between gap-2">
+                                            <span class="service-card-name text-xs font-bold">
+                                                {{ $svc->name }}
+                                            </span>
 
-                            <span class="service-card-plus rounded-md px-2 py-1 text-[10px] font-bold">
-                                +
-                            </span>
-                        </div>
+                                            <span class="service-card-plus rounded-md px-2 py-1 text-[10px] font-bold">
+                                                +
+                                            </span>
+                                        </div>
 
-                        <div class="mt-3 flex items-center justify-between gap-2 text-[11px]">
-                            <span class="service-card-price font-extrabold">
-                                Rp {{ number_format((float) $svc->price, 0, ',', '.') }}
-                            </span>
+                                        <div class="mt-3 flex items-center justify-between gap-2 text-[11px]">
+                                            <span class="service-card-price font-extrabold">
+                                                Rp {{ number_format((float) $svc->price, 0, ',', '.') }}
+                                            </span>
 
-                            <span class="service-card-duration">
-                                {{ $svc->duration_minutes }} mnt
-                            </span>
-                        </div>
-                    </button>
-
+                                            <span class="service-card-duration">
+                                                {{ $svc->duration_minutes }} mnt
+                                            </span>
+                                        </div>
+                                    </button>
                                 @empty
                                     <p class="col-span-full text-xs text-[#777777]">Belum ada layanan aktif di kategori ini.</p>
                                 @endforelse
@@ -194,6 +203,7 @@
                                 min="0"
                                 step="500"
                                 x-model.number="discount"
+                                @input="normalizeDiscount()"
                                 class="w-32 rounded-lg border border-neutral-200 px-2.5 py-1 text-right text-xs font-semibold"
                             >
                         </div>
@@ -208,7 +218,12 @@
                     <div class="space-y-3 border-t border-neutral-100 pt-3 text-xs">
                         <div>
                             <label class="block font-semibold mb-1">Metode Pembayaran *</label>
-                            <select name="payment_method" x-model="paymentMethod" class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs">
+                            <select
+                                name="payment_method"
+                                x-model="paymentMethod"
+                                @change="onPaymentMethodChange()"
+                                class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs"
+                            >
                                 <option value="cash">Tunai (Cash)</option>
                                 <option value="qris">QRIS</option>
                                 <option value="transfer">Transfer Bank</option>
@@ -217,25 +232,33 @@
 
                         <div>
                             <label class="block font-semibold mb-1">
-                                <span x-text="paymentMethod === 'cash' ? 'Jumlah Uang Bayar (Rp) *' : 'Nominal Dibayarkan (Rp) (Opsional)'"></span>
+                                <span x-text="isNonCash ? 'Nominal Dibayarkan (Rp) (Otomatis Sesuai Total)' : 'Jumlah Uang Bayar (Rp) *'"></span>
                             </label>
                             <input
                                 type="number"
                                 name="payment_amount"
-                                min="0"
+                                :min="isNonCash ? total : 0"
                                 step="500"
                                 x-model.number="paymentAmount"
-                                :required="paymentMethod === 'cash'"
+                                :readonly="isNonCash"
+                                :required="true"
                                 placeholder="Masukkan nominal bayar"
+                                :class="isNonCash ? 'bg-neutral-100 text-[#555555] cursor-not-allowed' : 'bg-white text-[#111111]'"
                                 class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs font-semibold"
                             >
+                            <p x-show="isNonCash" class="mt-1 text-[11px] text-[#777777]">
+                                Pembayaran <span class="font-semibold" x-text="paymentMethod === 'qris' ? 'QRIS' : 'Transfer Bank'"></span> otomatis menggunakan nominal pas sesuai Total Akhir.
+                            </p>
+                            <p x-show="!isNonCash && isInsufficientCash" class="mt-1 text-[11px] font-semibold text-red-600">
+                                Uang bayar kurang <span x-text="formatRupiah(Math.abs(changeAmount))"></span> dari Total Akhir.
+                            </p>
                         </div>
 
-                        <div x-show="paymentMethod === 'cash'" class="flex items-center justify-between rounded-xl bg-[#F5F5F5] px-3.5 py-2.5">
+                        <div x-show="!isNonCash" class="flex items-center justify-between rounded-xl bg-[#F5F5F5] px-3.5 py-2.5">
                             <span class="font-semibold text-[#777777]">Kembalian</span>
                             <span
                                 class="text-sm font-extrabold"
-                                :class="changeAmount < 0 ? 'text-red-600' : 'text-emerald-700'"
+                                :class="isInsufficientCash ? 'text-red-600' : 'text-emerald-700'"
                                 x-text="formatRupiah(Math.max(0, changeAmount))"
                             ></span>
                         </div>
@@ -254,7 +277,7 @@
 
                     <button
                         type="submit"
-                        :disabled="cart.length === 0"
+                        :disabled="!canSubmit"
                         class="w-full rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-extrabold text-[#111111] shadow-sm hover:bg-[#C09B27] disabled:opacity-50 disabled:cursor-not-allowed transition"
                     >
                         Simpan & Cetak Struk
@@ -294,6 +317,44 @@
                             }
                         });
                     }
+
+                    this.$watch('total', () => {
+                        if (this.isNonCash) {
+                            this.paymentAmount = this.total;
+                        }
+                    });
+
+                    if (this.isNonCash) {
+                        this.paymentAmount = this.total;
+                    }
+                },
+
+                get isNonCash() {
+                    return this.paymentMethod === 'qris' || this.paymentMethod === 'transfer';
+                },
+
+                get isInsufficientCash() {
+                    if (this.isNonCash) return false;
+                    return Number(this.paymentAmount || 0) < this.total;
+                },
+
+                get canSubmit() {
+                    if (this.cart.length === 0) return false;
+                    if (this.isNonCash) return true;
+                    return Number(this.paymentAmount || 0) >= this.total;
+                },
+
+                onPaymentMethodChange() {
+                    if (this.isNonCash) {
+                        this.paymentAmount = this.total;
+                    }
+                },
+
+                normalizeDiscount() {
+                    let d = Number(this.discount || 0);
+                    if (!Number.isFinite(d) || d < 0) d = 0;
+                    if (d > this.subtotal) d = this.subtotal;
+                    this.discount = d;
                 },
 
                 syncSelectedCustomer() {
@@ -364,7 +425,7 @@
                 },
 
                 get changeAmount() {
-                    if (this.paymentMethod !== 'cash') return 0;
+                    if (this.isNonCash) return 0;
                     return Number(this.paymentAmount || 0) - this.total;
                 },
 
