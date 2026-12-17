@@ -15,32 +15,34 @@ class BarberAndUserSeeder extends Seeder
         $ownerRole = Role::where('name', 'owner')->firstOrFail();
         $kapsterRole = Role::where('name', 'kapster')->firstOrFail();
 
+        // AKUN OWNER
         User::updateOrCreate(
-            ['email' => 'owner@downstreet.local'],
+            ['username' => 'owner'],
             [
                 'role_id' => $ownerRole->id,
                 'name' => 'Owner Downstreet',
-                'username' => 'owner',
+                'email' => 'owner@downstreet.local',
                 'password' => Hash::make('password123'),
                 'is_active' => true,
             ]
         );
 
+        // DATA LIMA KAPSTER
         $barbers = [
-            ['code' => 'KPS-001', 'name' => 'Santus', 'username' => 'santus', 'email' => 'santus@downstreet.local'],
-            ['code' => 'KPS-002', 'name' => 'Ucok',   'username' => 'ucok',   'email' => 'ucok@downstreet.local'],
-            ['code' => 'KPS-003', 'name' => 'Andi',   'username' => 'andi',   'email' => 'andi@downstreet.local'],
-            ['code' => 'KPS-004', 'name' => 'Edral',  'username' => 'edral',  'email' => 'edral@downstreet.local'],
-            ['code' => 'KPS-005', 'name' => 'Polce',  'username' => 'polce',  'email' => 'polce@downstreet.local'],
+            ['code' => 'KPS-001', 'name' => 'Santus', 'username' => 'santus'],
+            ['code' => 'KPS-002', 'name' => 'Ucok', 'username' => 'ucok'],
+            ['code' => 'KPS-003', 'name' => 'Andi', 'username' => 'andi'],
+            ['code' => 'KPS-004', 'name' => 'Edral', 'username' => 'edral'],
+            ['code' => 'KPS-005', 'name' => 'Polce', 'username' => 'polce'],
         ];
 
         foreach ($barbers as $item) {
             $user = User::updateOrCreate(
-                ['email' => $item['email']],
+                ['username' => $item['username']],
                 [
                     'role_id' => $kapsterRole->id,
                     'name' => $item['name'],
-                    'username' => $item['username'],
+                    'email' => $item['username'] . '@downstreet.local',
                     'password' => Hash::make('password123'),
                     'is_active' => true,
                 ]
@@ -51,7 +53,6 @@ class BarberAndUserSeeder extends Seeder
                 [
                     'barber_code' => $item['code'],
                     'full_name' => $item['name'],
-                    'joined_date' => '2024-01-01',
                     'is_active' => true,
                 ]
             );

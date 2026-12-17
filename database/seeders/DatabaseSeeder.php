@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             BarberAndUserSeeder::class,
             ShopSettingSeeder::class,
             ServiceSeeder::class,
+            HaircutModelSeeder::class,
         ]);
     }
 }
