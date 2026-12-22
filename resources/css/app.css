@@ -771,3 +771,86 @@ a:hover svg.lucide {
         animation: none !important;
     }
 }
+
+/* =========================================
+   DOWNSTREET - PREMIUM BLACK GOLD CART
+========================================= */
+
+.ds-app-theme .dashboard-content .ds-cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    background: #171717 !important;
+    color: #D4AF37 !important;
+    border: 1px solid rgba(212, 175, 55, .35) !important;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .15);
+    transition: all .25s ease;
+}
+
+.ds-app-theme .dashboard-content .ds-cart-item:hover {
+    background: #211c10 !important;
+    border-color: #D4AF37 !important;
+    box-shadow: 0 0 14px rgba(212, 175, 55, .15);
+}
+
+/* Nama layanan */
+.ds-app-theme .dashboard-content .ds-cart-item .ds-cart-name {
+    color: #F5D778 !important;
+    font-weight: 800;
+}
+
+/* Harga layanan */
+.ds-app-theme .dashboard-content .ds-cart-item .ds-cart-price {
+    color: #D4AF37 !important;
+    font-weight: 600;
+}
+
+/* Kotak jumlah */
+.ds-app-theme .dashboard-content .ds-cart-item input.ds-cart-quantity {
+    background: #292929 !important;
+    color: #F5D778 !important;
+    border: 1px solid #655431 !important;
+    border-radius: 8px;
+    color-scheme: dark;
+    outline: none;
+}
+
+.ds-app-theme .dashboard-content .ds-cart-item input.ds-cart-quantity:focus {
+    border-color: #D4AF37 !important;
+    box-shadow: 0 0 0 2px rgba(212, 175, 55, .15);
+}
+
+/* Tombol tambah dan kurang */
+.ds-app-theme .dashboard-content .ds-cart-item .ds-cart-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #292929 !important;
+    color: #D4AF37 !important;
+    border: 1px solid rgba(212, 175, 55, .4) !important;
+    transition: all .2s ease;
+}
+
+.ds-app-theme .dashboard-content .ds-cart-item .ds-cart-control:hover {
+    background: #D4AF37 !important;
+    color: #111111 !important;
+    border-color: #D4AF37 !important;
+}
+
+/* Tombol hapus */
+.ds-app-theme .dashboard-content .ds-cart-item .ds-cart-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    color: #ef6464 !important;
+    border: none !important;
+}
+
+.ds-app-theme .dashboard-content .ds-cart-item .ds-cart-delete:hover {
+    color: #ff9999 !important;
+    background: rgba(239, 100, 100, .12) !important;
+}

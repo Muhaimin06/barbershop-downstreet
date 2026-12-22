@@ -27,13 +27,21 @@ class Barber extends Model
         ];
     }
 
+    // Relasi dengan User
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    // Relasi dengan Transaction
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    // Relasi dengan BarberShift
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(BarberShift::class);
     }
 }

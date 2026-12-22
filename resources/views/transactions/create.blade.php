@@ -159,16 +159,32 @@
                             </div>
                         </template>
 
+                       
                         <template x-for="(item, index) in cart" :key="item.uid">
-                            <div class="flex items-center justify-between gap-2 rounded-xl bg-[#F5F5F5] p-3 text-xs">
+                            <div class="ds-cart-item flex items-center justify-between gap-2 text-xs">
                                 <div class="min-w-0 flex-1">
-                                    <p class="font-bold text-[#111111] truncate" x-text="item.name"></p>
-                                    <p class="text-[11px] text-[#777777]" x-text="formatRupiah(item.price) + ' / item'"></p>
-                                    <input type="hidden" :name="`items[${index}][service_id]`" :value="item.service_id">
+                                    <p class="ds-cart-name truncate" x-text="item.name"></p>
+
+                                    <p class="ds-cart-price text-[11px]"
+                                    x-text="formatRupiah(item.price) + ' / item'">
+                                    </p>
+
+                                    <input
+                                        type="hidden"
+                                        :name="`items[${index}][service_id]`"
+                                        :value="item.service_id"
+                                    >
                                 </div>
 
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" @click="decrementQty(index)" class="h-6 w-6 rounded-md border border-neutral-300 bg-white font-bold hover:border-[#D4AF37]">-</button>
+                                    <button
+                                        type="button"
+                                        @click="decrementQty(index)"
+                                        class="ds-cart-control h-7 w-7 rounded-md font-bold"
+                                    >
+                                        -
+                                    </button>
+
                                     <input
                                         type="number"
                                         min="1"
@@ -176,15 +192,29 @@
                                         :name="`items[${index}][quantity]`"
                                         x-model.number="item.quantity"
                                         @change="normalizeQty(index)"
-                                        class="w-11 rounded-md border border-neutral-300 bg-white py-0.5 text-center text-xs font-bold"
+                                        class="ds-cart-quantity w-11 rounded-md py-1 text-center text-xs font-bold"
                                     >
-                                    <button type="button" @click="incrementQty(index)" class="h-6 w-6 rounded-md border border-neutral-300 bg-white font-bold hover:border-[#D4AF37]">+</button>
-                                    <button type="button" @click="removeItem(index)" class="ml-1 text-red-600 hover:text-red-700" title="Hapus">
+
+                                    <button
+                                        type="button"
+                                        @click="incrementQty(index)"
+                                        class="ds-cart-control h-7 w-7 rounded-md font-bold"
+                                    >
+                                        +
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        @click="removeItem(index)"
+                                        class="ds-cart-delete ml-1"
+                                        title="Hapus layanan"
+                                    >
                                         <i data-lucide="trash-2" class="h-4 w-4"></i>
                                     </button>
                                 </div>
                             </div>
                         </template>
+
                     </div>
 
                     {{-- Perhitungan Total --}}

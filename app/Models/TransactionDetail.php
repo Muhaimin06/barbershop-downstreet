@@ -25,11 +25,13 @@ class TransactionDetail extends Model
         ];
     }
 
+    // Relasi dengan Transaction
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class);
     }
 
+    // Relasi dengan Service
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);

@@ -18,12 +18,18 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'kapster',
                 'label' => 'Kapster',
-                'permissions' => ['transactions.create', 'transactions.view_own'],
+                'permissions' => [
+                    'transactions.create',
+                    'transactions.view_own',
+                ],
             ],
         ];
 
         foreach ($roles as $role) {
-            Role::updateOrCreate(['name' => $role['name']], $role);
+            Role::updateOrCreate(
+                ['name' => $role['name']],
+                $role
+            );
         }
     }
 }
