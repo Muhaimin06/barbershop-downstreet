@@ -12,7 +12,7 @@ class RoleSeeder extends Seeder
         $roles = [
             [
                 'name' => 'owner',
-                'label' => 'Owner',
+                'label' => 'Owner / Admin',
                 'permissions' => ['*'],
             ],
             [

@@ -19,8 +19,8 @@ class ServiceSeeder extends Seeder
             ]
         );
 
-        $additionalCategory = ServiceCategory::updateOrCreate(
-            ['slug' => 'additional-services'],
+        $paidCategory = ServiceCategory::updateOrCreate(
+            ['slug' => 'paid-services'],
             [
                 'name' => 'ADDITIONAL SERVICES',
                 'description' => 'Layanan resmi Barbershop Downstreet.',
@@ -58,7 +58,7 @@ class ServiceSeeder extends Seeder
         }
 
         // Nonaktifkan layanan lama tanpa menghapus data.
-        Service::where('service_category_id', $additionalCategory->id)
+        Service::where('service_category_id', $paidCategory->id)
             ->whereIn('name', [
                 'Hair Color',
                 'Black Shampoo',
@@ -97,7 +97,7 @@ class ServiceSeeder extends Seeder
         foreach ($packages as $package) {
             Service::updateOrCreate(
                 [
-                    'service_category_id' => $additionalCategory->id,
+                    'service_category_id' => $paidCategory->id,
                     'name' => $package['name'],
                 ],
                 [
