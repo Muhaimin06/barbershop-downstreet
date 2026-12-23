@@ -1,4 +1,18 @@
 <x-app-layout title="Dashboard Kapster" :breadcrumbs="[['label' => 'Dashboard']]">
+    <style nonce="{{ $cspNonce ?? '' }}">
+        .top-service-row {
+            background-color: #f5f5f5;
+            color: #171717;
+        }
+        .top-service-name {
+            color: #171717 !important;
+        }
+        .top-service-badge {
+            background-color: #171717 !important;
+            color: #d4af37 !important;
+        }
+    </style>
+
     <div class="space-y-6">
         {{-- Header Kapster + Tombol Utama + TAMBAH TRANSAKSI --}}
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs">
@@ -7,11 +21,11 @@
                     {{ strtoupper(substr($barber?->full_name ?? auth()->user()->name, 0, 1)) }}
                 </div>
                 <div>
-                    <p class="text-xs font-medium text-[#777777]">{{ now()->translatedFormat('l, d F Y') }}</p>
+                    <p class="text-xs font-medium text-[#666666]">{{ now()->translatedFormat('l, d F Y') }}</p>
                     <h2 class="text-lg sm:text-xl font-bold text-[#111111]">
                         Halo, {{ $barber?->full_name ?? auth()->user()->name }}
                     </h2>
-                    <p class="text-xs text-[#777777]">
+                    <p class="text-xs text-[#666666]">
                         Status: <span class="font-semibold text-emerald-700">{{ ($barber?->is_active ?? true) ? 'Aktif' : 'Nonaktif' }}</span>
                     </p>
                 </div>
@@ -29,16 +43,16 @@
         {{-- 3 Kartu Statistik Pribadi Hari Ini --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs">
-                <span class="text-xs font-semibold uppercase tracking-wider text-[#777777]">Transaksi Hari Ini</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#666666]">Transaksi Hari Ini</span>
                 <p class="mt-2 text-2xl font-extrabold text-[#111111]">{{ number_format($todayTransactionsCount) }}</p>
             </div>
             <div class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs">
-                <span class="text-xs font-semibold uppercase tracking-wider text-[#777777]">Pelanggan Dilayani Hari Ini</span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#666666]">Pelanggan Dilayani Hari Ini</span>
                 <p class="mt-2 text-2xl font-extrabold text-[#111111]">{{ number_format($todayCustomersCount) }}</p>
             </div>
             <div class="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs">
-                <span class="text-xs font-semibold uppercase tracking-wider text-[#777777]">Total Transaksi Hari Ini</span>
-                <p class="mt-2 text-2xl font-extrabold text-[#D4AF37]">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#666666]">Total Transaksi Hari Ini</span>
+                <p class="mt-2 text-2xl font-extrabold text-[#B8921E]">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</p>
             </div>
         </div>
 
@@ -47,13 +61,13 @@
             <div class="lg:col-span-2 rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-sm font-bold text-[#111111]">Riwayat Transaksi Terbaru Saya</h3>
-                    <a href="{{ route('transactions.my') }}" class="text-xs font-semibold text-[#D4AF37] hover:underline">Lihat Semua</a>
+                    <a href="{{ route('transactions.my') }}" class="text-xs font-semibold text-[#B8921E] hover:underline">Lihat Semua</a>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
-                            <tr class="border-b border-neutral-200 text-[#777777]">
+                            <tr class="border-b border-neutral-200 text-[#666666]">
                                 <th class="py-2.5 pr-3">Kode</th>
                                 <th class="py-2.5 pr-3">Pelanggan</th>
                                 <th class="py-2.5 pr-3">Layanan</th>
@@ -65,16 +79,16 @@
                             @forelse ($recentTransactions as $trx)
                                 <tr>
                                     <td class="py-2.5 pr-3 font-semibold text-[#111111]">{{ $trx->transaction_code }}</td>
-                                    <td class="py-2.5 pr-3">{{ $trx->customer_display_name }}</td>
-                                    <td class="py-2.5 pr-3 text-[#777777]">
+                                    <td class="py-2.5 pr-3 text-[#222222]">{{ $trx->customer_display_name }}</td>
+                                    <td class="py-2.5 pr-3 text-[#555555]">
                                         {{ $trx->details->pluck('service_name_snapshot')->join(', ') ?: '-' }}
                                     </td>
-                                    <td class="py-2.5 pr-3 font-bold text-[#222222]">Rp {{ number_format($trx->total, 0, ',', '.') }}</td>
-                                    <td class="py-2.5 text-[#777777]">{{ optional($trx->transacted_at)->format('H:i') }} WITA</td>
+                                    <td class="py-2.5 pr-3 font-bold text-[#111111]">Rp {{ number_format($trx->total, 0, ',', '.') }}</td>
+                                    <td class="py-2.5 text-[#555555]">{{ optional($trx->transacted_at)->format('H:i') }} WITA</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-6 text-center text-[#777777]">Belum ada transaksi tercatat.</td>
+                                    <td colspan="5" class="py-6 text-center text-[#666666]">Belum ada transaksi tercatat.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -87,12 +101,12 @@
                 <h3 class="text-sm font-bold text-[#111111] mb-4">Layanan Paling Sering Dikerjakan</h3>
                 <ul class="space-y-3">
                     @forelse ($topServices as $svc)
-                        <li class="flex items-center justify-between rounded-xl bg-[#F5F5F5] px-3.5 py-2.5 text-xs">
-                            <span class="font-semibold text-[#222222]">{{ $svc->service_name_snapshot }}</span>
-                            <span class="rounded-full bg-[#171717] px-2.5 py-0.5 font-bold text-[#D4AF37]">{{ $svc->total_qty }}x</span>
+                        <li class="top-service-row flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs">
+                            <span class="top-service-name font-semibold">{{ $svc->service_name_snapshot }}</span>
+                            <span class="top-service-badge shrink-0 rounded-full px-2.5 py-0.5 font-bold">{{ $svc->total_qty }}x</span>
                         </li>
                     @empty
-                        <li class="py-6 text-center text-xs text-[#777777]">Belum ada data layanan.</li>
+                        <li class="py-6 text-center text-xs text-[#666666]">Belum ada data layanan.</li>
                     @endforelse
                 </ul>
             </div>

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Barber extends Model
 {
@@ -27,21 +28,34 @@ class Barber extends Model
         ];
     }
 
-    // Relasi dengan User
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // Relasi dengan Transaction
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
-    // Relasi dengan BarberShift
     public function shifts(): HasMany
     {
         return $this->hasMany(BarberShift::class);
+    }
+
+    public function hasOperationalHistory(): bool
+    {
+        return $this->transactions()->exists() || $this->shifts()->exists();
+    }
+
+    public function deactivate(): void
+    {
+        DB::transaction(function () {
+            $this->update(['is_active' => false]);
+
+            if ($this->user) {
+                $this->user->update(['is_active' => false]);
+            }
+        });
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBarberRequest;
+use App\Http\Requests\UpdateBarberRequest;
 use App\Models\ActivityLog;
 use App\Models\Barber;
 use App\Models\Role;
@@ -10,7 +12,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class BarberController extends Controller
 {
@@ -39,19 +40,9 @@ class BarberController extends Controller
         return view('barbers.index', compact('barbers', 'search'));
     }
 
-    public function store(Request $request)
+    public function store(StoreBarberRequest $request)
     {
-        $data = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
-            'barber_code' => ['required', 'string', 'max:30', 'unique:barbers,barber_code'],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:120', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string', 'max:500'],
-            'joined_date' => ['nullable', 'date'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $kapsterRole = Role::where('name', 'kapster')->firstOrFail();
         $isActive = $request->boolean('is_active', true);
@@ -82,22 +73,10 @@ class BarberController extends Controller
         return back()->with('success', 'Data kapster dan akun login berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Barber $barber)
+    public function update(UpdateBarberRequest $request, Barber $barber)
     {
         $barber->load('user');
-
-        $data = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
-            'barber_code' => ['required', 'string', 'max:30', Rule::unique('barbers', 'barber_code')->ignore($barber->id)],
-            'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($barber->user_id)],
-            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($barber->user_id)],
-            'password' => ['nullable', 'string', 'min:8'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'address' => ['nullable', 'string', 'max:500'],
-            'joined_date' => ['nullable', 'date'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
+        $data = $request->validated();
         $isActive = $request->boolean('is_active');
 
         DB::transaction(function () use ($barber, $data, $isActive) {
@@ -129,6 +108,37 @@ class BarberController extends Controller
         });
 
         return back()->with('success', 'Data kapster berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, Barber $barber)
+    {
+        if (! $request->user()?->hasRole('owner')) {
+            abort(403, 'Hanya owner yang dapat menghapus data kapster.');
+        }
+
+        if (method_exists($barber, 'hasOperationalHistory') ? $barber->hasOperationalHistory() : $barber->transactions()->exists()) {
+            return back()->with(
+                'error',
+                'Kapster tidak dapat dihapus karena sudah memiliki riwayat transaksi atau shift. Silakan nonaktifkan status kapster saja.'
+            );
+        }
+
+        $barber->load('user');
+        $fullName = $barber->full_name;
+        $barberCode = $barber->barber_code;
+        $linkedUser = $barber->user;
+
+        DB::transaction(function () use ($barber, $linkedUser, $fullName, $barberCode) {
+            $barber->delete();
+
+            if ($linkedUser) {
+                $linkedUser->delete();
+            }
+
+            ActivityLog::record('barber.deleted', "Menghapus kapster {$fullName} ({$barberCode}).");
+        });
+
+        return back()->with('success', 'Data kapster berhasil dihapus.');
     }
 
     public function show(Barber $barber)

@@ -13,6 +13,7 @@ use App\Models\TransactionDetail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class TransactionController extends Controller
@@ -107,7 +108,7 @@ class TransactionController extends Controller
             return back()->with('error', 'Salah satu layanan yang dipilih tidak tersedia atau nonaktif.')->withInput();
         }
 
-        $subtotal = 0;
+        $subtotal = 0.0;
         $detailRows = [];
         foreach ($aggregatedQty as $sid => $qty) {
             $svc = $services->get($sid);
@@ -151,17 +152,16 @@ class TransactionController extends Controller
         $customerNameSnapshot = null;
 
         if (! empty($validated['customer_name'])) {
-            $customerNameSnapshot = trim($validated['customer_name']);
+            $customerNameSnapshot = trim((string) $validated['customer_name']);
         } elseif ($customerId) {
             $customer = Customer::find($customerId);
             $customerNameSnapshot = $customer?->name;
         }
 
         $prefix = strtoupper(trim((string) ($shopSetting?->transaction_prefix ?? 'TRX'))) ?: 'TRX';
-        $transactionCode = $prefix . '-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4));
 
         $transaction = DB::transaction(function () use (
-            $transactionCode,
+            $prefix,
             $customerId,
             $customerNameSnapshot,
             $barber,
@@ -173,8 +173,15 @@ class TransactionController extends Controller
             $paymentAmount,
             $changeAmount,
             $validated,
-            $detailRows
+            $detailRows,
+            $request
         ) {
+            $now = now();
+
+            do {
+                $transactionCode = $prefix . '-' . $now->format('YmdHis') . '-' . strtoupper(Str::random(6));
+            } while (Transaction::where('transaction_code', $transactionCode)->lockForUpdate()->exists());
+
             $trx = Transaction::create([
                 'transaction_code' => $transactionCode,
                 'customer_id' => $customerId,
@@ -189,7 +196,7 @@ class TransactionController extends Controller
                 'change_amount' => $changeAmount,
                 'status' => 'completed',
                 'notes' => $validated['notes'] ?? null,
-                'transacted_at' => now(),
+                'transacted_at' => $now,
             ]);
 
             foreach ($detailRows as $row) {
@@ -209,7 +216,7 @@ class TransactionController extends Controller
                 "Transaksi {$trx->transaction_code} (Kapster: {$barber->full_name}, Pelanggan: {$custLabel}) sebesar Rp " . number_format($total, 0, ',', '.') . '.',
                 $trx,
                 $user->id,
-                request()?->ip()
+                $request->ip()
             );
 
             return $trx;
@@ -222,7 +229,7 @@ class TransactionController extends Controller
 
     public function receipt(Request $request, Transaction $transaction)
     {
-        $this->authorizeTransactionAccess($request, $transaction);
+        Gate::authorize('view', $transaction);
         $transaction->load(['barber', 'user', 'details']);
         $shopSetting = ShopSetting::first();
 
@@ -244,6 +251,8 @@ class TransactionController extends Controller
 
     public function index(Request $request)
     {
+        Gate::authorize('viewAny', Transaction::class);
+
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
         $barberId = $request->input('barber_id');
@@ -280,6 +289,8 @@ class TransactionController extends Controller
 
     public function destroy(Request $request, Transaction $transaction): RedirectResponse
     {
+        Gate::authorize('delete', $transaction);
+
         $code = $transaction->transaction_code ?: ('#' . $transaction->id);
         $totalFormatted = number_format((float) $transaction->total, 0, ',', '.');
         $actorId = $request->user()?->id;
@@ -300,22 +311,5 @@ class TransactionController extends Controller
         return redirect()
             ->route('transactions.index')
             ->with('success', "Transaksi {$code} berhasil dihapus.");
-    }
-
-    private function authorizeTransactionAccess(Request $request, Transaction $transaction): void
-    {
-        $user = $request->user()->load('role', 'barber');
-        $role = $user->role?->name ?? 'kapster';
-
-        if ($role === 'owner' || $role === 'admin') {
-            return;
-        }
-
-        $ownsByBarber = $user->barber && (int) $transaction->barber_id === (int) $user->barber->id;
-        $ownsByUser = (int) $transaction->user_id === (int) $user->id;
-
-        if (! ($ownsByBarber || $ownsByUser)) {
-            abort(403, 'Anda tidak berhak mengakses struk transaksi milik kapster lain.');
-        }
     }
 }

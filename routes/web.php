@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -42,6 +41,7 @@ Route::middleware('guest')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:login')
         ->name('login.attempt');
 
     // LUPA PASSWORD
@@ -104,11 +104,14 @@ Route::middleware('auth')->group(function () {
     });
 
     // ==========================================
-    // TRANSAKSI DAN CETAK STRUK
+    // TRANSAKSI, KATALOG LAYANAN INTERNAL & CETAK STRUK
     // KAPSTER, OWNER, ADMIN
     // ==========================================
 
     Route::middleware('role:kapster,owner,admin')->group(function () {
+
+        Route::get('/layanan', [ServiceController::class, 'index'])
+            ->name('services.index');
 
         Route::get('/transaksi/tambah', [TransactionController::class, 'create'])
             ->name('transactions.create');
@@ -126,22 +129,6 @@ Route::middleware('auth')->group(function () {
     // ==========================================
 
     Route::middleware('role:owner,admin')->group(function () {
-
-        // LAYANAN
-        Route::get('/layanan', [ServiceController::class, 'index'])
-            ->name('services.index');
-
-        Route::post('/layanan/kategori', [ServiceController::class, 'storeCategory'])
-            ->name('services.categories.store');
-
-        Route::post('/layanan', [ServiceController::class, 'store'])
-            ->name('services.store');
-
-        Route::put('/layanan/{service}', [ServiceController::class, 'update'])
-            ->name('services.update');
-
-        Route::delete('/layanan/{service}', [ServiceController::class, 'destroy'])
-            ->name('services.destroy');
 
         // PELANGGAN
         Route::get('/pelanggan', [CustomerController::class, 'index'])
@@ -173,6 +160,19 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:owner')->group(function () {
 
+        // KELOLA LAYANAN & KATEGORI
+        Route::post('/layanan/kategori', [ServiceController::class, 'storeCategory'])
+            ->name('services.categories.store');
+
+        Route::post('/layanan', [ServiceController::class, 'store'])
+            ->name('services.store');
+
+        Route::put('/layanan/{service}', [ServiceController::class, 'update'])
+            ->name('services.update');
+
+        Route::delete('/layanan/{service}', [ServiceController::class, 'destroy'])
+            ->name('services.destroy');
+
         // DATA KAPSTER
         Route::get('/kapster', [BarberController::class, 'index'])
             ->name('barbers.index');
@@ -185,6 +185,9 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/kapster/{barber}', [BarberController::class, 'update'])
             ->name('barbers.update');
+
+        Route::delete('/kapster/{barber}', [BarberController::class, 'destroy'])
+            ->name('barbers.destroy');
 
         // LAPORAN
         Route::get('/laporan', [ReportController::class, 'index'])

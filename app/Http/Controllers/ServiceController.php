@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreServiceRequest;
+use App\Http\Requests\UpdateServiceRequest;
 use App\Models\ActivityLog;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -35,6 +37,10 @@ class ServiceController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:300'],
+        ], [
+            'name.required' => 'Nama kategori layanan wajib diisi.',
+            'name.max' => 'Nama kategori layanan maksimal 100 karakter.',
+            'description.max' => 'Deskripsi kategori maksimal 300 karakter.',
         ]);
 
         $slug = Str::slug($data['name']);
@@ -50,18 +56,9 @@ class ServiceController extends Controller
         return back()->with('success', 'Kategori layanan berhasil ditambahkan.');
     }
 
-    public function store(Request $request)
+    public function store(StoreServiceRequest $request)
     {
-        $this->authorizeOwner($request);
-
-        $data = $request->validate([
-            'service_category_id' => ['required', 'exists:service_categories,id'],
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:500'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'duration_minutes' => ['required', 'integer', 'min:1', 'max:240'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         $service = Service::create([
             'service_category_id' => $data['service_category_id'],
@@ -77,18 +74,9 @@ class ServiceController extends Controller
         return back()->with('success', 'Layanan berhasil ditambahkan.');
     }
 
-    public function update(Request $request, Service $service)
+    public function update(UpdateServiceRequest $request, Service $service)
     {
-        $this->authorizeOwner($request);
-
-        $data = $request->validate([
-            'service_category_id' => ['required', 'exists:service_categories,id'],
-            'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:500'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'duration_minutes' => ['required', 'integer', 'min:1', 'max:240'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $data = $request->validated();
 
         // Perubahan harga hanya memengaruhi transaksi baru; transaksi lama sudah menyimpan snapshot di transaction_details.
         $service->update([

@@ -14,8 +14,8 @@ class Transaction extends Model
         'customer_name_snapshot',
         'customer_phone',
         'barber_id',
-        'haircut_model_id',
         'user_id',
+        'haircut_model_id',
         'subtotal',
         'discount',
         'total',
@@ -23,10 +23,12 @@ class Transaction extends Model
         'payment_amount',
         'change_amount',
         'status',
-        'payment_confirmed_by_user_id',
-        'payment_confirmed_at',
         'notes',
         'transacted_at',
+    ];
+
+    protected $appends = [
+        'customer_display_name',
     ];
 
     protected function casts(): array

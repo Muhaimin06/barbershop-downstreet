@@ -60,8 +60,13 @@ return [
     |--------------------------------------------------------------------------
     |
     | Here you may specify the default timezone for your application, which
+<<<<<<< Updated upstream
     | will be used by the PHP date and date-time functions. Configured to
     | use Asia/Makassar (WITA) by default so local Ende time is accurate.
+=======
+    | will be used by the PHP date and date-time functions. The timezone
+    | is set to "Asia/Makassar" (WITA) by default for this application.
+>>>>>>> Stashed changes
     |
     */
 
